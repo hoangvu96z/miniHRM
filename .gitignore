@@ -1,0 +1,16 @@
+__pycache__/
+!.env.example
+.codegraph/
+.DS_Store
+.env
+.env.*
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.pyc
+backend/tests/eval/out/
+data/
+demo-cvs/
+dist/
+node_modules/

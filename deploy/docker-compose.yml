@@ -1,0 +1,50 @@
+# Production on one VPS in Vietnam. Not yet tested on this machine (no Docker installed).
+# Usage: cp ../.env.example .env, fill values, set DOMAIN, then `docker compose up -d --build`.
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: minihrm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: minihrm
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://minihrm:${POSTGRES_PASSWORD}@postgres:5432/minihrm
+      COOKIE_SECURE: "true"
+      ALLOWED_ORIGINS: '["https://${DOMAIN}"]'
+    volumes: [cvdata:/data]
+    depends_on: [postgres]
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"
+
+  worker:
+    build: ../backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://minihrm:${POSTGRES_PASSWORD}@postgres:5432/minihrm
+    volumes: [cvdata:/data]
+    depends_on: [api]
+    command: python -m app.worker
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist:/srv:ro
+      - caddydata:/data
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  cvdata:
+  caddydata:
