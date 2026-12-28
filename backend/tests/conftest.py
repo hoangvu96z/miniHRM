@@ -41,7 +41,7 @@ def _migrate() -> None:
     cfg = Config(str(Path(__file__).parent.parent / "alembic.ini"))
     cfg.set_main_option("script_location", str(Path(__file__).parent.parent / "alembic"))
     command.downgrade(cfg, "base")
-    command.upgrade(cfg, "head")
+    command.upgrade(cfg, "heads")
 
 
 @pytest.fixture(autouse=True)
