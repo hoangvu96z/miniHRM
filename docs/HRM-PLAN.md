@@ -38,3 +38,21 @@ hộp thư thông báo (email SMTP / Zalo ZNS / trong app), lịch chạy hằng
 - Gói Lọc CV: credit trả trước như hiện tại.
 - Gói Vận hành HR: phí cố định theo công ty/tháng (không tính theo đầu người), mở hết phân hệ B, C.
 - Add-on Hiệu suất & Đào tạo & Phân tích (gói D).
+
+## Trạng thái sau tích hợp
+Đã gộp các migration (head duy nhất `1d736d23bdac`), 128 test backend đạt, ruff/mypy/tsc/build/lint/vitest đạt.
+
+| Phân hệ | Trạng thái | Ghi chú |
+|---|---|---|
+| Phỏng vấn & thư mời | Xong | Giờ phỏng vấn giả định trình duyệt ở múi giờ VN. Zalo cần cấu hình ZNS, nếu không tin ở trạng thái `skipped`. |
+| Onboarding 7 ngày | Xong | |
+| Hợp đồng & nhắc hạn | Xong | |
+| Quét CCCD | Xong một phần | Tách chữ bằng luật trong code (không dùng LLM vì có PII). Chưa hỗ trợ ảnh HEIC. |
+| Hỏi đáp nội quy | Xong một phần | Chưa test PDF scan (OCR) và PDF quá 20 trang. Chưa trả lại file gốc. Tìm kiếm theo từ khóa, chưa hiểu từ đồng nghĩa. |
+| Chấm công | Xong một phần | Chưa có màn hình gán ca (API đã có), mọi người dùng ca mặc định. |
+| Nghỉ phép | Xong một phần | Lịch nghỉ là danh sách theo ngày, chưa có lưới tháng. |
+| Bảng lương | Xong | Hằng số thuế/BHXH trong `calc.py` cần kế toán rà soát. |
+| Trợ lý lương | Xong | Có văn bản dự phòng khi AI lỗi. |
+| KPI / OKR | Xong | Chưa nhắc Zalo, chưa xuất Excel. |
+| Đào tạo (quiz) | Xong | Chưa nhắc Zalo, chưa xuất Excel. |
+| Phân tích nhân sự | Xong một phần | Đọc bảng `attendance_records`, `leave_requests`, `contracts` (đã khớp tên). Số người nghỉ việc lấy từ `extra.leave_date`. |

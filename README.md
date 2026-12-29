@@ -29,6 +29,9 @@ Cộng credit bằng tay (giai đoạn thử nghiệm):
   update companies set credit_balance = credit_balance + 300 where name = 'Tên công ty';"
 ```
 
+## Phân hệ HR
+Xem trạng thái từng phân hệ ở `docs/HRM-PLAN.md`. Sau khi kéo code mới, chạy `cd backend && uv run alembic upgrade head` (chỉ còn một head). Các job hằng ngày (nhắc hợp đồng, onboarding) chạy trong worker: `uv run python -m app.worker`. Email và Zalo cần cấu hình SMTP/ZNS trong `.env`, nếu không tin được bỏ qua.
+
 ## Kiểm tra
 
 ```bash
