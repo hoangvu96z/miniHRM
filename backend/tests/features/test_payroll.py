@@ -387,3 +387,37 @@ def test_default_standard_days() -> None:
             "on_time_rate_pct": 90.0,
         }
     ).startswith("Tháng 2026-03")
+
+
+def test_insurance_is_capped_at_20x_base_salary() -> None:
+    from decimal import Decimal
+
+    from app.features.payroll import calc
+
+    r = calc.compute(
+        calc.PayInput(
+            base_salary=Decimal("100000000"),
+            standard_days=Decimal("26"),
+            actual_days=Decimal("26"),
+            insurance_salary=Decimal("100000000"),
+        )
+    )
+    assert calc.BASE_SALARY_REFERENCE is not None
+    cap = calc.BASE_SALARY_REFERENCE * calc.INSURANCE_CAP_MULTIPLIER
+    assert r.insurance == calc.vnd(cap * calc.EMPLOYEE_INSURANCE_RATE) == Decimal("4914000")
+
+
+def test_base_pay_multiplies_before_dividing() -> None:
+    from decimal import Decimal
+
+    from app.features.payroll import calc
+
+    r = calc.compute(
+        calc.PayInput(
+            base_salary=Decimal("10000000"),
+            standard_days=Decimal("26"),
+            actual_days=Decimal("13"),
+            insurance_salary=Decimal("0"),
+        )
+    )
+    assert r.base_pay == Decimal("5000000")

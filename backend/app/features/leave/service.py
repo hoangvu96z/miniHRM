@@ -79,12 +79,15 @@ def get_balance(
     db: Session, company_id: uuid.UUID, employee_id: uuid.UUID, type_: LeaveType, year: int
 ) -> LeaveBalance:
     b = db.scalar(
-        select(LeaveBalance).where(
+        select(LeaveBalance)
+        .where(
             LeaveBalance.company_id == company_id,
             LeaveBalance.employee_id == employee_id,
             LeaveBalance.leave_type_id == type_.id,
             LeaveBalance.year == year,
         )
+        # Lock the row so two approvals at the same time cannot overspend the balance.
+        .with_for_update()
     )
     if b is None:
         b = LeaveBalance(

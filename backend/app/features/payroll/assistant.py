@@ -100,6 +100,13 @@ def answer(db: Session, run: PayrollRun, question: str) -> str:
     )
 
 
+def _safe_lines(lines: list[dict[str, object]]) -> list[dict[str, object]]:
+    """HR types line names freely; redact them so a person's name or phone never reaches the LLM."""
+    from app.modules.redact import redact
+
+    return [{**ln, "name": redact(str(ln.get("name", ""))).text} for ln in lines]
+
+
 def explain_payslip(db: Session, run: PayrollRun, item: PayrollItem) -> str:
     b = item.breakdown
     payload = {
@@ -111,8 +118,8 @@ def explain_payslip(db: Session, run: PayrollRun, item: PayrollItem) -> str:
         "late_minutes": item.late_minutes,
         "base_salary": b.get("base_salary"),
         "base_pay": int(item.base_pay),
-        "allowances": b.get("allowances", []),
-        "deductions": b.get("deductions", []),
+        "allowances": _safe_lines(b.get("allowances", [])),
+        "deductions": _safe_lines(b.get("deductions", [])),
         "insurance": int(item.insurance),
         "taxable_income": int(item.taxable_income),
         "pit": int(item.pit),

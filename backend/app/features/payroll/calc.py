@@ -22,6 +22,10 @@ PERSONAL_DEDUCTION = Decimal(15_500_000)  # per month, taxpayer
 DEPENDANT_DEDUCTION = Decimal(6_200_000)  # per month, each registered dependant
 # Employee share of social (8%) + health (1.5%) + unemployment (1%) insurance.
 EMPLOYEE_INSURANCE_RATE = Decimal("0.105")
+# Contributions are capped at 20x the statutory base salary (lương cơ sở). NEEDS ACCOUNTANT REVIEW:
+# 2,340,000 VND/month from 01/07/2024. Set to the current figure; None disables the cap.
+BASE_SALARY_REFERENCE: Decimal | None = Decimal("2340000")
+INSURANCE_CAP_MULTIPLIER = Decimal("20")
 # -----------------------------------------------------------------------------
 
 ZERO = Decimal(0)
@@ -81,11 +85,15 @@ def compute(p: PayInput) -> PayResult:
     """
     if p.standard_days <= 0:
         raise ValueError("standard_days must be positive")
-    base_pay = vnd(p.base_salary / p.standard_days * p.actual_days)
+    # Multiply before dividing so the result is not off by rounding.
+    base_pay = vnd(p.base_salary * p.actual_days / p.standard_days)
     allowances_total = vnd(sum((a.amount for a in p.allowances), ZERO))
     taxable_allowances = vnd(sum((a.amount for a in p.allowances if a.taxable), ZERO))
     deductions_total = vnd(sum((d.amount for d in p.deductions), ZERO))
-    insurance = vnd(p.insurance_salary * EMPLOYEE_INSURANCE_RATE)
+    insured = p.insurance_salary
+    if BASE_SALARY_REFERENCE is not None:
+        insured = min(insured, BASE_SALARY_REFERENCE * INSURANCE_CAP_MULTIPLIER)
+    insurance = vnd(insured * EMPLOYEE_INSURANCE_RATE)
     taxable = base_pay + taxable_allowances - insurance - PERSONAL_DEDUCTION
     taxable -= DEPENDANT_DEDUCTION * p.dependants
     taxable_income = max(ZERO, vnd(taxable))
